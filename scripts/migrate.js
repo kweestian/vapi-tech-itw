@@ -4,7 +4,7 @@ const { sql } = require("@vercel/postgres");
 
 async function runMigrations() {
   const migrationsDir = join(__dirname, "../lib/db/migrations");
-  const migrationFiles = ["001_initial_schema.sql", "002_campaign_mapping.sql"];
+  const migrationFiles = ["001_initial_schema.sql"];
 
   console.log("Running database migrations...");
 

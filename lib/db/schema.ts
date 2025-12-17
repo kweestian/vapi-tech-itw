@@ -18,12 +18,3 @@ export interface Call {
   duration_seconds: number;
   analyzed_at: Date;
 }
-
-export interface CampaignMapping {
-  id: string;
-  assistant_id: string;
-  campaign_name: string;
-  created_at: Date;
-  updated_at: Date;
-}
-

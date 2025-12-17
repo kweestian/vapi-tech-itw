@@ -16,6 +16,12 @@ export default function DashboardPage() {
     success?: boolean;
     sentiment?: Sentiment;
   }>({});
+  const [testJson, setTestJson] = React.useState("");
+  const [testLoading, setTestLoading] = React.useState(false);
+  const [testResult, setTestResult] = React.useState<{
+    success: boolean;
+    message: string;
+  } | null>(null);
 
   const fetchCalls = React.useCallback(async () => {
     try {
@@ -42,6 +48,7 @@ export default function DashboardPage() {
     try {
       const response = await fetch("/api/metrics/summary");
       const data = await response.json();
+      console.log("data", data);
       setSummary(data);
     } catch (error) {
       console.error("Failed to fetch summary:", error);
@@ -57,6 +64,56 @@ export default function DashboardPage() {
       console.error("Failed to fetch breakdown:", error);
     }
   }, []);
+
+  const handleTestSubmit = React.useCallback(async () => {
+    if (!testJson.trim()) {
+      setTestResult({
+        success: false,
+        message: "Please paste JSON payload",
+      });
+      return;
+    }
+
+    setTestLoading(true);
+    setTestResult(null);
+
+    try {
+      const payload = JSON.parse(testJson);
+      const response = await fetch("/api/end-of-call-report", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setTestResult({
+          success: true,
+          message: data.message || "Success!",
+        });
+        // Refresh data after successful submission
+        await Promise.all([fetchCalls(), fetchSummary(), fetchBreakdown()]);
+      } else {
+        setTestResult({
+          success: false,
+          message: data.error || data.message || "Failed to process",
+        });
+      }
+    } catch (error) {
+      setTestResult({
+        success: false,
+        message:
+          error instanceof Error
+            ? `Error: ${error.message}`
+            : "Invalid JSON or network error",
+      });
+    } finally {
+      setTestLoading(false);
+    }
+  }, [testJson, fetchCalls, fetchSummary, fetchBreakdown]);
 
   React.useEffect(() => {
     const loadData = async () => {
@@ -79,6 +136,51 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-50 p-8">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-3xl font-bold mb-8">Voice Analytics Dashboard</h1>
+
+        {/* Test Interface */}
+        <div className="bg-white p-6 rounded-lg shadow mb-8">
+          <h2 className="text-xl font-semibold mb-4">Test Webhook Endpoint</h2>
+          <p className="text-sm text-gray-600 mb-4">
+            Paste JSON payload to test the /api/end-of-call-report endpoint
+          </p>
+          <div className="space-y-4">
+            <textarea
+              value={testJson}
+              onChange={(e) => setTestJson(e.target.value)}
+              placeholder='{"id": "call_123", "assistantId": "assistant_456", "createdAt": "2024-01-01T00:00:00Z", "updatedAt": "2024-01-01T00:05:00Z", "startedAt": "2024-01-01T00:00:00Z", "endedAt": "2024-01-01T00:05:00Z", "transcript": "Hello, this is a test call..."}'
+              className="w-full h-48 p-3 border border-gray-300 rounded-lg font-mono text-sm"
+            />
+            <div className="flex gap-4 items-center">
+              <button
+                onClick={handleTestSubmit}
+                disabled={testLoading || !testJson.trim()}
+                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {testLoading ? "Processing..." : "Send Test Payload"}
+              </button>
+              <button
+                onClick={() => {
+                  setTestJson("");
+                  setTestResult(null);
+                }}
+                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+              >
+                Clear
+              </button>
+            </div>
+            {testResult && (
+              <div
+                className={`p-4 rounded-lg ${
+                  testResult.success
+                    ? "bg-green-50 text-green-800 border border-green-200"
+                    : "bg-red-50 text-red-800 border border-red-200"
+                }`}
+              >
+                <p className="font-medium">{testResult.message}</p>
+              </div>
+            )}
+          </div>
+        </div>
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
@@ -124,7 +226,7 @@ export default function DashboardPage() {
 
         {/* Breakdown Section */}
         {breakdown && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
             <div className="bg-white p-6 rounded-lg shadow">
               <h3 className="text-lg font-semibold mb-4">By Sentiment</h3>
               <div className="space-y-2">
@@ -132,20 +234,6 @@ export default function DashboardPage() {
                   <div key={item.sentiment} className="flex justify-between">
                     <span className="capitalize">{item.sentiment}</span>
                     <span className="font-medium">{item.count}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold mb-4">By Campaign</h3>
-              <div className="space-y-2 max-h-64 overflow-y-auto">
-                {breakdown?.by_campaign?.map((item) => (
-                  <div key={item.assistant_id} className="flex justify-between">
-                    <span className="truncate">
-                      {item.campaign_name || item.assistant_id}
-                    </span>
-                    <span className="font-medium ml-2">{item.count}</span>
                   </div>
                 ))}
               </div>

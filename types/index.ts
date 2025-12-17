@@ -33,12 +33,7 @@ export interface MetricsSummary {
 
 export interface MetricsBreakdown {
   by_sentiment: Array<{
-    sentiment?: Sentiment;
-    count?: number;
-  }>;
-  by_campaign: Array<{
-    assistant_id: string;
-    campaign_name: string | null;
+    sentiment: Sentiment;
     count: number;
   }>;
   by_failure_reason: Array<{
