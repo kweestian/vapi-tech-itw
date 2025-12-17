@@ -7,7 +7,9 @@ import type { Sentiment } from "@/lib/db/schema";
 export default function DashboardPage() {
   const [calls, setCalls] = React.useState<Call[]>([]);
   const [summary, setSummary] = React.useState<MetricsSummary[]>([]);
-  const [breakdown, setBreakdown] = React.useState<MetricsBreakdown | null>(null);
+  const [breakdown, setBreakdown] = React.useState<MetricsBreakdown | null>(
+    null
+  );
   const [loading, setLoading] = React.useState(true);
   const [page, setPage] = React.useState(1);
   const [filters, setFilters] = React.useState<{
@@ -108,8 +110,10 @@ export default function DashboardPage() {
                 </h3>
                 <p className="text-3xl font-bold">
                   {Math.round(
-                    summary.reduce((acc, s) => acc + s.avg_duration_seconds, 0) /
-                      summary.length,
+                    summary.reduce(
+                      (acc, s) => acc + s.avg_duration_seconds,
+                      0
+                    ) / summary.length
                   )}
                   s
                 </p>
@@ -124,7 +128,7 @@ export default function DashboardPage() {
             <div className="bg-white p-6 rounded-lg shadow">
               <h3 className="text-lg font-semibold mb-4">By Sentiment</h3>
               <div className="space-y-2">
-                {breakdown.by_sentiment.map((item) => (
+                {breakdown?.by_sentiment?.map((item) => (
                   <div key={item.sentiment} className="flex justify-between">
                     <span className="capitalize">{item.sentiment}</span>
                     <span className="font-medium">{item.count}</span>
@@ -136,7 +140,7 @@ export default function DashboardPage() {
             <div className="bg-white p-6 rounded-lg shadow">
               <h3 className="text-lg font-semibold mb-4">By Campaign</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
-                {breakdown.by_campaign.map((item) => (
+                {breakdown?.by_campaign?.map((item) => (
                   <div key={item.assistant_id} className="flex justify-between">
                     <span className="truncate">
                       {item.campaign_name || item.assistant_id}
@@ -150,7 +154,7 @@ export default function DashboardPage() {
             <div className="bg-white p-6 rounded-lg shadow">
               <h3 className="text-lg font-semibold mb-4">By Failure Reason</h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
-                {breakdown.by_failure_reason.map((item, idx) => (
+                {breakdown?.by_failure_reason?.map((item, idx) => (
                   <div key={idx} className="flex justify-between">
                     <span className="truncate">{item.failure_reason}</span>
                     <span className="font-medium ml-2">{item.count}</span>
@@ -245,7 +249,7 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
-                {calls.map((call) => (
+                {calls?.map((call) => (
                   <tr key={call.id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">
                       {call.vapi_call_id.slice(0, 8)}...
@@ -265,7 +269,9 @@ export default function DashboardPage() {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="capitalize text-sm">{call.sentiment}</span>
+                      <span className="capitalize text-sm">
+                        {call.sentiment}
+                      </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm">
                       {call.duration_seconds}s
@@ -294,7 +300,7 @@ export default function DashboardPage() {
             <span className="text-sm text-gray-600">Page {page}</span>
             <button
               onClick={() => setPage(page + 1)}
-              disabled={calls.length < 20}
+              disabled={calls?.length < 20}
               className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50"
             >
               Next
@@ -305,4 +311,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-

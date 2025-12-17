@@ -33,8 +33,8 @@ export interface MetricsSummary {
 
 export interface MetricsBreakdown {
   by_sentiment: Array<{
-    sentiment: Sentiment;
-    count: number;
+    sentiment?: Sentiment;
+    count?: number;
   }>;
   by_campaign: Array<{
     assistant_id: string;
@@ -47,3 +47,21 @@ export interface MetricsBreakdown {
   }>;
 }
 
+export interface Call {
+  id: string;
+  vapi_call_id: string;
+  assistant_id: string | null;
+  created_at: Date;
+  updated_at: Date;
+  started_at: Date;
+  ended_at: Date;
+  ended_reason: string | null;
+  transcript: string;
+  raw_payload: unknown;
+  success: boolean;
+  failure_reason: string | null;
+  sentiment: Sentiment;
+  confidence: number | null;
+  duration_seconds: number;
+  analyzed_at: Date;
+}
