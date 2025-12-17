@@ -9,9 +9,7 @@ export async function GET(request: NextRequest) {
     const startDateParam = searchParams.get("start_date");
     const endDateParam = searchParams.get("end_date");
 
-    const endDate = endDateParam
-      ? new Date(endDateParam)
-      : new Date();
+    const endDate = endDateParam ? new Date(endDateParam) : new Date();
     const startDate = startDateParam
       ? new Date(startDateParam)
       : subDays(endDate, 30);
@@ -31,7 +29,7 @@ export async function GET(request: NextRequest) {
       WHERE created_at >= $1 AND created_at <= $2
       GROUP BY DATE(created_at)
       ORDER BY date DESC`,
-      [startDate, endDate],
+      [startDate, endDate]
     );
 
     const summary: MetricsSummary[] = result.rows.map((row) => ({
@@ -46,8 +44,7 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching metrics summary:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
-
