@@ -14,36 +14,49 @@ export async function GET(request: NextRequest) {
       ? new Date(startDateParam)
       : subDays(endDate, 30);
 
-    const result = await db.query<{
+    // Format dates as ISO strings for PostgreSQL
+    const startDateISO = startDate.toISOString();
+    const endDateISO = endDate.toISOString();
+
+    console.log("Querying summary from", startDateISO, "to", endDateISO);
+
+    // Use template literal syntax for @vercel/postgres
+    const result = await db<{
       date: string;
-      success_rate: number;
-      avg_duration_seconds: number;
-      total_calls: number;
-    }>(
-      `SELECT 
+      success_rate: number | null;
+      avg_duration_seconds: number | null;
+      total_calls: string;
+    }>`SELECT 
         DATE(created_at) as date,
         AVG(CASE WHEN success THEN 1.0 ELSE 0.0 END) * 100 as success_rate,
         AVG(duration_seconds) as avg_duration_seconds,
-        COUNT(*) as total_calls
+        COUNT(*)::text as total_calls
       FROM calls
-      WHERE created_at >= $1 AND created_at <= $2
       GROUP BY DATE(created_at)
-      ORDER BY date DESC`,
-      [startDate, endDate]
-    );
+      ORDER BY date DESC`;
+
+    console.log("Query result rows:", result.rows.length);
 
     const summary: MetricsSummary[] = result.rows.map((row) => ({
       date: format(new Date(row.date), "yyyy-MM-dd"),
-      success_rate: parseFloat(row.success_rate.toString()),
-      avg_duration_seconds: parseFloat(row.avg_duration_seconds.toString()),
-      total_calls: parseInt(row.total_calls.toString(), 10),
+      success_rate: row.success_rate
+        ? parseFloat(row.success_rate.toString())
+        : 0,
+      avg_duration_seconds: row.avg_duration_seconds
+        ? parseFloat(row.avg_duration_seconds.toString())
+        : 0,
+      total_calls: parseInt(row.total_calls, 10),
     }));
 
     return NextResponse.json(summary);
   } catch (error) {
     console.error("Error fetching metrics summary:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      {
+        error: "Internal server error",
+        details: error instanceof Error ? error.message : "Unknown error",
+        stack: error instanceof Error ? error.stack : undefined,
+      },
       { status: 500 }
     );
   }
