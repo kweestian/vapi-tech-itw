@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import type { Call, MetricsSummary, MetricsBreakdown } from "@/types";
 import type { Sentiment } from "@/lib/db/schema";
 
@@ -366,8 +367,13 @@ export default function DashboardPage() {
                     key={call.id}
                     className="hover:bg-background-lighter transition-colors"
                   >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-foreground-muted">
-                      {call.vapi_call_id}
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">
+                      <Link
+                        href={`/dashboard/calls/${call.id}`}
+                        className="hover:underline text-[#62F6B6] hover:text-primary-300 transition-colors"
+                      >
+                        {call.vapi_call_id}
+                      </Link>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
                       {call.assistant_id || "N/A"}
