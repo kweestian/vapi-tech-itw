@@ -126,21 +126,25 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Loading...</div>
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="text-lg text-foreground">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-background p-8">
       <div className="max-w-7xl mx-auto">
-        <h1 className="text-3xl font-bold mb-8">Voice Analytics Dashboard</h1>
+        <h1 className="text-3xl font-bold mb-8 text-foreground bg-gradient-to-r from-primary-500 to-accent-500 bg-clip-text text-transparent">
+          Voice Analytics Dashboard
+        </h1>
 
         {/* Test Interface */}
-        <div className="bg-white p-6 rounded-lg shadow mb-8">
-          <h2 className="text-xl font-semibold mb-4">Test Webhook Endpoint</h2>
-          <p className="text-sm text-gray-600 mb-4">
+        <div className="bg-background-light p-6 rounded-lg border border-primary-500/20 mb-8">
+          <h2 className="text-xl font-semibold mb-4 text-foreground">
+            Test Webhook Endpoint
+          </h2>
+          <p className="text-sm text-foreground-muted mb-4">
             Paste JSON payload to test the /api/end-of-call-report endpoint
           </p>
           <div className="space-y-4">
@@ -148,13 +152,13 @@ export default function DashboardPage() {
               value={testJson}
               onChange={(e) => setTestJson(e.target.value)}
               placeholder='{"id": "call_123", "assistantId": "assistant_456", "createdAt": "2024-01-01T00:00:00Z", "updatedAt": "2024-01-01T00:05:00Z", "startedAt": "2024-01-01T00:00:00Z", "endedAt": "2024-01-01T00:05:00Z", "transcript": "Hello, this is a test call..."}'
-              className="w-full h-48 p-3 border border-gray-300 rounded-lg font-mono text-sm"
+              className="w-full h-48 p-3 border border-primary-500/30 rounded-lg font-mono text-sm bg-background-lighter text-foreground placeholder:text-foreground-dim focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50"
             />
             <div className="flex gap-4 items-center">
               <button
                 onClick={handleTestSubmit}
                 disabled={testLoading || !testJson.trim()}
-                className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-6 py-2 bg-[#62F6B6] text-black rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity font-medium"
               >
                 {testLoading ? "Processing..." : "Send Test Payload"}
               </button>
@@ -163,17 +167,17 @@ export default function DashboardPage() {
                   setTestJson("");
                   setTestResult(null);
                 }}
-                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                className="px-4 py-2 bg-background-lighter text-foreground-muted rounded-lg hover:bg-background-light border border-primary-500/20 transition-colors"
               >
                 Clear
               </button>
             </div>
             {testResult && (
               <div
-                className={`p-4 rounded-lg ${
+                className={`p-4 rounded-lg border ${
                   testResult.success
-                    ? "bg-green-50 text-green-800 border border-green-200"
-                    : "bg-red-50 text-red-800 border border-red-200"
+                    ? "bg-green-500/10 text-green-400 border-green-500/30"
+                    : "bg-red-500/10 text-red-400 border-red-500/30"
                 }`}
               >
                 <p className="font-medium">{testResult.message}</p>
@@ -186,19 +190,19 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {summary.length > 0 && (
             <>
-              <div className="bg-white p-6 rounded-lg shadow">
-                <h3 className="text-sm font-medium text-gray-500 mb-2">
+              <div className="bg-background-light p-6 rounded-lg border border-primary-500/20">
+                <h3 className="text-sm font-medium text-foreground-muted mb-2">
                   Total Calls (Last 30 Days)
                 </h3>
-                <p className="text-3xl font-bold">
+                <p className="text-3xl font-bold text-foreground">
                   {summary.reduce((acc, s) => acc + s.total_calls, 0)}
                 </p>
               </div>
-              <div className="bg-white p-6 rounded-lg shadow">
-                <h3 className="text-sm font-medium text-gray-500 mb-2">
+              <div className="bg-background-light p-6 rounded-lg border border-primary-500/20">
+                <h3 className="text-sm font-medium text-foreground-muted mb-2">
                   Avg Success Rate
                 </h3>
-                <p className="text-3xl font-bold">
+                <p className="text-3xl font-bold text-primary-400">
                   {(
                     summary.reduce((acc, s) => acc + s.success_rate, 0) /
                     summary.length
@@ -206,11 +210,11 @@ export default function DashboardPage() {
                   %
                 </p>
               </div>
-              <div className="bg-white p-6 rounded-lg shadow">
-                <h3 className="text-sm font-medium text-gray-500 mb-2">
+              <div className="bg-background-light p-6 rounded-lg border border-primary-500/20">
+                <h3 className="text-sm font-medium text-foreground-muted mb-2">
                   Avg Duration
                 </h3>
-                <p className="text-3xl font-bold">
+                <p className="text-3xl font-bold text-foreground">
                   {Math.round(
                     summary.reduce(
                       (acc, s) => acc + s.avg_duration_seconds,
@@ -227,25 +231,41 @@ export default function DashboardPage() {
         {/* Breakdown Section */}
         {breakdown && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold mb-4">By Sentiment</h3>
+            <div className="bg-background-light p-6 rounded-lg border border-primary-500/20">
+              <h3 className="text-lg font-semibold mb-4 text-foreground">
+                By Sentiment
+              </h3>
               <div className="space-y-2">
                 {breakdown?.by_sentiment?.map((item) => (
-                  <div key={item.sentiment} className="flex justify-between">
+                  <div
+                    key={item.sentiment}
+                    className="flex justify-between text-foreground"
+                  >
                     <span className="capitalize">{item.sentiment}</span>
-                    <span className="font-medium">{item.count}</span>
+                    <span className="font-medium text-primary-400">
+                      {item.count}
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-white p-6 rounded-lg shadow">
-              <h3 className="text-lg font-semibold mb-4">By Failure Reason</h3>
+            <div className="bg-background-light p-6 rounded-lg border border-primary-500/20">
+              <h3 className="text-lg font-semibold mb-4 text-foreground">
+                By Failure Reason
+              </h3>
               <div className="space-y-2 max-h-64 overflow-y-auto">
                 {breakdown?.by_failure_reason?.map((item, idx) => (
-                  <div key={idx} className="flex justify-between">
-                    <span className="truncate">{item.failure_reason}</span>
-                    <span className="font-medium ml-2">{item.count}</span>
+                  <div
+                    key={idx}
+                    className="flex justify-between text-foreground"
+                  >
+                    <span className="truncate text-foreground-muted">
+                      {item.failure_reason}
+                    </span>
+                    <span className="font-medium ml-2 text-primary-400">
+                      {item.count}
+                    </span>
                   </div>
                 ))}
               </div>
@@ -254,8 +274,10 @@ export default function DashboardPage() {
         )}
 
         {/* Filters */}
-        <div className="bg-white p-6 rounded-lg shadow mb-6">
-          <h3 className="text-lg font-semibold mb-4">Filters</h3>
+        <div className="bg-background-light p-6 rounded-lg border border-primary-500/20 mb-6">
+          <h3 className="text-lg font-semibold mb-4 text-foreground">
+            Filters
+          </h3>
           <div className="flex gap-4 flex-wrap">
             <select
               value={filters.success?.toString() || ""}
@@ -268,7 +290,7 @@ export default function DashboardPage() {
                       : e.target.value === "true",
                 })
               }
-              className="px-4 py-2 border rounded-lg"
+              className="px-4 py-2 border border-primary-500/30 rounded-lg bg-background-lighter text-foreground focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50"
             >
               <option value="">All Success States</option>
               <option value="true">Success</option>
@@ -285,7 +307,7 @@ export default function DashboardPage() {
                       : (e.target.value as Sentiment),
                 })
               }
-              className="px-4 py-2 border rounded-lg"
+              className="px-4 py-2 border border-primary-500/30 rounded-lg bg-background-lighter text-foreground focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/50"
             >
               <option value="">All Sentiments</option>
               <option value="positive">Positive</option>
@@ -297,7 +319,7 @@ export default function DashboardPage() {
                 setFilters({});
                 setPage(1);
               }}
-              className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300"
+              className="px-4 py-2 bg-background-lighter text-foreground-muted rounded-lg hover:bg-background-light border border-primary-500/20 transition-colors"
             >
               Clear Filters
             </button>
@@ -305,71 +327,76 @@ export default function DashboardPage() {
         </div>
 
         {/* Calls Table */}
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="px-6 py-4 border-b">
-            <h3 className="text-lg font-semibold">Recent Calls</h3>
+        <div className="bg-background-light rounded-lg border border-primary-500/20 overflow-hidden">
+          <div className="px-6 py-4 border-b border-primary-500/20">
+            <h3 className="text-lg font-semibold text-foreground">
+              Recent Calls
+            </h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full">
-              <thead className="bg-gray-50">
+              <thead className="bg-background-lighter">
                 <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Call ID
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Assistant
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Success
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Sentiment
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Duration
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Confidence
                   </th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+                  <th className="px-6 py-3 text-left text-xs font-medium text-foreground-muted uppercase">
                     Date
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-200">
+              <tbody className="divide-y divide-primary-500/10">
                 {calls?.map((call) => (
-                  <tr key={call.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">
-                      {call.vapi_call_id.slice(0, 8)}...
+                  <tr
+                    key={call.id}
+                    className="hover:bg-background-lighter transition-colors"
+                  >
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-mono text-foreground-muted">
+                      {call.vapi_call_id}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
                       {call.assistant_id || "N/A"}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
                         className={`px-2 py-1 text-xs rounded-full ${
                           call.success
-                            ? "bg-green-100 text-green-800"
-                            : "bg-red-100 text-red-800"
+                            ? "bg-green-500/20 text-green-400 border border-green-500/30"
+                            : "bg-red-500/20 text-red-400 border border-red-500/30"
                         }`}
                       >
                         {call.success ? "Success" : "Failed"}
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
-                      <span className="capitalize text-sm">
+                      <span className="capitalize text-sm text-foreground">
                         {call.sentiment}
                       </span>
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
                       {call.duration_seconds}s
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">
                       {call.confidence
                         ? (call.confidence * 100).toFixed(0) + "%"
                         : "N/A"}
                     </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground-muted">
                       {new Date(call.created_at).toLocaleDateString()}
                     </td>
                   </tr>
@@ -377,19 +404,19 @@ export default function DashboardPage() {
               </tbody>
             </table>
           </div>
-          <div className="px-6 py-4 border-t flex justify-between items-center">
+          <div className="px-6 py-4 border-t border-primary-500/20 flex justify-between items-center">
             <button
               onClick={() => setPage(Math.max(1, page - 1))}
               disabled={page === 1}
-              className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+              className="px-4 py-2 bg-background-lighter text-foreground rounded-lg hover:bg-background-light border border-primary-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
-            <span className="text-sm text-gray-600">Page {page}</span>
+            <span className="text-sm text-foreground-muted">Page {page}</span>
             <button
               onClick={() => setPage(page + 1)}
               disabled={calls?.length < 20}
-              className="px-4 py-2 bg-gray-200 rounded-lg hover:bg-gray-300 disabled:opacity-50"
+              className="px-4 py-2 bg-background-lighter text-foreground rounded-lg hover:bg-background-light border border-primary-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>
