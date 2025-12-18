@@ -7,7 +7,10 @@ export async function GET(request: NextRequest) {
   try {
     const searchParams = await request.nextUrl.searchParams;
     const page = parseInt(searchParams.get("page") || "1", 10);
-    const limit = Math.min(parseInt(searchParams.get("limit") || "20", 10), 100);
+    const limit = Math.min(
+      parseInt(searchParams.get("limit") || "20", 10),
+      100
+    );
     const success = searchParams.get("success");
     const sentiment = searchParams.get("sentiment");
 
@@ -46,7 +49,7 @@ export async function GET(request: NextRequest) {
     // Get total count
     const countResult = await db.query<{ count: string }>(
       `SELECT COUNT(*) as count FROM calls ${whereClause}`,
-      params,
+      params
     );
     const total = parseInt(countResult.rows[0].count, 10);
 
@@ -55,8 +58,10 @@ export async function GET(request: NextRequest) {
     params.push(limit, offset);
 
     const callsResult = await db.query<Call>(
-      `SELECT * FROM calls ${whereClause} ORDER BY created_at DESC LIMIT $${paramIndex} OFFSET $${paramIndex + 1}`,
-      params,
+      `SELECT * FROM calls ${whereClause} ORDER BY created_at DESC LIMIT $${paramIndex} OFFSET $${
+        paramIndex + 1
+      }`,
+      params
     );
 
     const response: PaginatedResponse<Call> = {
@@ -74,8 +79,7 @@ export async function GET(request: NextRequest) {
     console.error("Error fetching calls:", error);
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 },
+      { status: 500 }
     );
   }
 }
-
